@@ -62,6 +62,12 @@ window.__ModuleLoader__.load({
     }
 
     const en = {
+      commentAdd: 'Comment', commentSave: 'Save', commentCancel: 'Cancel', commentDelete: 'Remove',
+      commentEdit: 'Edit comment', commentOne: '1 Comment', commentMany: '{n} Comments',
+      commentPrompt: 'Continue the current task using these document review comments.',
+      commentHeading: 'Document review comments', commentPlaceholder: 'Write a comment…',
+      commentQuote: 'Selected text', commentNote: 'Comment', commentContext: 'Surrounding text',
+      commentStorageError: 'Could not save this comment on this device. Keep it open and retry.',
       draft_loading: "Restoring attachments…",
       draft_saving: "Saving attachments on this device…",
       draft_saved: "Attachments saved on this device · kept for 30 days",
@@ -287,6 +293,12 @@ window.__ModuleLoader__.load({
       permissionEnable: 'Enable',
     };
     const zh = {
+      commentAdd: '批注', commentSave: '保存', commentCancel: '取消', commentDelete: '移除',
+      commentEdit: '编辑批注', commentOne: '1 条批注', commentMany: '{n} 条批注',
+      commentPrompt: '请根据以下文档批注继续当前任务。',
+      commentHeading: '文档批注', commentPlaceholder: '写下批注…',
+      commentQuote: '选中原文', commentNote: '批注', commentContext: '所在段落',
+      commentStorageError: '批注未能保存到本机，请保留窗口并重试。',
       draft_loading: "正在恢复附件…",
       draft_saving: "正在将附件保存到本机…",
       draft_saved: "附件已保存到本机 · 保留 30 天",
@@ -1060,6 +1072,27 @@ window.__ModuleLoader__.load({
       .cw-reasoning-content { margin-top: 8px; white-space: pre-wrap; }
       .cw-interrupted { margin-top: 10px; color: var(--cw-text-muted); font-size: 12px; }
       .cw-composer-files { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+      ::highlight(fps-document-comments) { background-color: color-mix(in srgb, var(--dsw-alias-brand-primary, #cb8847) 27%, transparent); }
+      .cw-comment-tray { padding: 5px 12px; border-bottom: 1px solid var(--cw-border); }
+      .cw-comment-count, .cw-comment-popup button, .cw-comment-list button {
+        display: inline-flex; align-items: center; gap: 5px; border: 0; border-radius: 5px;
+        padding: 4px 7px; cursor: pointer; background: transparent; color: inherit; font: inherit;
+      }
+      .cw-comment-count { color: var(--cw-accent); font-size: 12px; font-weight: 600; }
+      .cw-comment-count .cw-icon, .cw-comment-popup .cw-icon { width: 15px; height: 15px; }
+      .cw-comment-count:hover, .cw-comment-list button:hover, .cw-comment-popup button:hover { background: var(--cw-surface-hover); }
+      .cw-comment-list { display: grid; gap: 6px; max-height: 30vh; overflow: auto; padding: 4px 0; font-size: 12px; }
+      .cw-comment-row { min-width: 0; padding: 6px; color: var(--cw-text-secondary); }
+      .cw-comment-row strong, .cw-comment-row p { display: block; margin: 0 0 4px; white-space: pre-wrap; overflow-wrap: anywhere; }
+      .cw-comment-popup { position: fixed; z-index: 10000; box-sizing: border-box; border: 1px solid var(--cw-border-strong);
+        border-radius: 8px; padding: 3px; color: var(--cw-text); background: var(--cw-popover);
+        box-shadow: 0 3px 15px var(--cw-shadow); font-size: 13px; }
+      .cw-comment-editor { display: grid; gap: 6px; padding: 4px; }
+      .cw-comment-editor textarea { box-sizing: border-box; width: 100%; resize: vertical; min-height: 56px; max-height: 24vh;
+        border: 1px solid var(--cw-border-strong); border-radius: 5px; padding: 6px; font: inherit; color: var(--cw-text); background: var(--cw-surface); }
+      .cw-comment-buttons { display: flex; justify-content: flex-end; gap: 4px; }
+      .cw-comment-buttons button:last-child { color: var(--cw-accent); font-weight: 600; }
+      .cw-comment-buttons button:disabled { opacity: .45; cursor: default; }
       .cw-composer-file {
         display: inline-flex; align-items: center; gap: 6px;
         max-width: 220px; padding: 4px 8px; border: 1px solid var(--cw-border);
@@ -4361,6 +4394,248 @@ window.__ModuleLoader__.load({
       );
     }
 
+    // One local record per comment. A second window editing another comment cannot overwrite it.
+    const COMMENT_PREFIX = 'fps.document-comment.v1:';
+    const NO_COMMENTS = Object.freeze([]);
+    function createReviewComments(storage) {
+      const sessions = new Map();
+      const listeners = new Set();
+      const keyFor = (session, id) => COMMENT_PREFIX + encodeURIComponent(session) + '/' + id;
+      function read(session) {
+        if (!session) return NO_COMMENTS;
+        if (!sessions.has(session)) {
+          const rows = [];
+          const prefix = keyFor(session, '');
+          for (let i = 0; storage && i < storage.length; i++) {
+            const key = storage.key(i);
+            if (!key?.startsWith(prefix)) continue;
+            try {
+              const row = JSON.parse(storage.getItem(key));
+              if (key === keyFor(session, row.id) && ['id', 'file', 'quote', 'note', 'revision'].every(k => typeof row[k] === 'string'))
+                rows.push(row);
+            } catch { /* Ignore a single unreadable draft. */ }
+          }
+          sessions.set(session, rows.sort((a, b) => a.created - b.created));
+        }
+        return sessions.get(session);
+      }
+      function publish(session, rows) {
+        sessions.set(session, rows);
+        for (const notify of listeners) notify();
+      }
+      function save(session, entry) {
+        const rows = read(session);
+        const row = { ...entry, id: entry.id || crypto.randomUUID(), created: entry.created || Date.now(), revision: crypto.randomUUID() };
+        storage?.setItem(keyFor(session, row.id), JSON.stringify(row));
+        const exists = rows.some(old => old.id === row.id);
+        publish(session, exists ? rows.map(old => old.id === row.id ? row : old) : [...rows, row]);
+      }
+      function accept(session, submitted) {
+        if (!submitted.length) return;
+        const versions = new Map(submitted.map(row => [row.id, row.revision]));
+        const keep = read(session).filter(row => {
+          if (versions.get(row.id) !== row.revision) return true;
+          const key = keyFor(session, row.id);
+          const stored = storage?.getItem(key);
+          if (stored && JSON.parse(stored).revision !== row.revision) return true;
+          storage?.removeItem(key);
+          return false;
+        });
+        publish(session, keep);
+      }
+      function invalidate(key) {
+        if (key !== null && !key.startsWith(COMMENT_PREFIX)) return;
+        sessions.clear();
+        for (const notify of listeners) notify();
+      }
+      return { read, save, accept, invalidate, subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); } };
+    }
+    let commentStorage;
+    try { commentStorage = globalThis.localStorage; } catch { /* In-memory drafts are still usable. */ }
+    const reviewComments = createReviewComments(commentStorage);
+    function useReviewComments(sessionId) {
+      return React.useSyncExternalStore(reviewComments.subscribe, () => reviewComments.read(sessionId));
+    }
+    function reviewMessage(draft, rows, t) {
+      if (!rows.length) return draft;
+      const notes = rows.map((row, index) => {
+        const lines = [(index + 1) + '. ' + row.file, t('commentQuote') + ' · ' + row.quote];
+        if (row.repeated) lines.push(t('commentContext') + ' · ' + row.before + row.quote + row.after);
+        lines.push(t('commentNote') + ' · ' + row.note);
+        return lines.join('\n');
+      });
+      return [draft.trim() ? draft : t('commentPrompt'), t('commentHeading'), ...notes].join('\n\n');
+    }
+    // Reattach an exact quote only when its surrounding text distinguishes it from all other matches.
+    function findReviewQuote(text, entry) {
+      if (!entry.quote) return -1;
+      let winner = -1, best = -1, matches = 0;
+      for (let at = text.indexOf(entry.quote); at !== -1; at = text.indexOf(entry.quote, at + 1)) {
+        const end = at + entry.quote.length;
+        const left = entry.before || '', right = entry.after || '';
+        let l = 0, r = 0;
+        while (l < left.length && text[at - l - 1] === left[left.length - l - 1]) l++;
+        while (r < right.length && text[end + r] === right[r]) r++;
+        const score = l + r;
+        if (score > best) { best = score; winner = at; matches = 1; }
+        else if (score === best) matches++;
+      }
+      return matches === 1 && (!entry.repeated || best > 0) ? winner : -1;
+    }
+    function reviewRange(root, start, size) {
+      if (start < 0) return null;
+      const doc = root.ownerDocument;
+      const walker = doc.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      const range = doc.createRange();
+      let offset = 0, started = false;
+      for (let node; (node = walker.nextNode());) {
+        const next = offset + node.length;
+        if (!started && start < next) { range.setStart(node, start - offset); started = true; }
+        if (started && start + size <= next) { range.setEnd(node, start + size - offset); return range; }
+        offset = next;
+      }
+      return null;
+    }
+    function CommentEditor({ initial, t, onSave, onCancel }) {
+      const [note, setNote] = React.useState(initial);
+      const [failed, setFailed] = React.useState(false);
+      const submit = () => {
+        if (!note.trim()) return;
+        try { onSave(note.trim()); } catch { setFailed(true); }
+      };
+      return h('div', { className: 'cw-comment-editor' },
+        h('textarea', { autoFocus: true, value: note, rows: 2, placeholder: t('commentPlaceholder'),
+          'aria-label': t('commentEdit'), onChange: e => setNote(e.target.value),
+          onKeyDown: e => {
+            if (e.nativeEvent.isComposing) return;
+            if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onCancel(); }
+            if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); submit(); }
+          } }),
+        failed ? h('span', { role: 'alert' }, t('commentStorageError')) : null,
+        h('div', { className: 'cw-comment-buttons' },
+          h('button', { type: 'button', onClick: onCancel }, t('commentCancel')),
+          h('button', { type: 'button', disabled: !note.trim(), onClick: submit }, t('commentSave'))));
+    }
+    function CommentTray({ comments, sessionId, t }) {
+      const [open, setOpen] = React.useState(false);
+      const [edit, setEdit] = React.useState(null);
+      const label = t(comments.length === 1 ? 'commentOne' : 'commentMany').replace('{n}', String(comments.length));
+      return h('div', { className: 'cw-comment-tray' },
+        h('button', { className: 'cw-comment-count', type: 'button', 'aria-expanded': open,
+          onClick: () => setOpen(value => !value) }, h(Icon, { name: 'chat' }), h('span', { 'aria-live': 'polite' }, label)),
+        open ? h('div', { className: 'cw-comment-list' }, comments.map(row =>
+          h('div', { key: row.id, className: 'cw-comment-row' },
+            h('strong', { title: row.file }, row.file.split(/[\\/]/).pop()), h('p', null, '“' + row.quote + '”'),
+            edit === row.id ? h(CommentEditor, { initial: row.note, t, onCancel: () => setEdit(null),
+              onSave: note => { reviewComments.save(sessionId, { ...row, note }); setEdit(null); } })
+              : h(React.Fragment, null, h('p', null, row.note),
+                h('button', { type: 'button', onClick: () => setEdit(row.id) }, t('commentEdit')),
+                h('button', { type: 'button', onClick: () => reviewComments.accept(sessionId, [row]) }, t('commentDelete'))))
+        )) : null);
+    }
+    function MarkdownCommentAction(props) {
+      if (!props.sessionId || !/\.(md|markdown)$/i.test(props.absolutePath)) return null;
+      return h(PreviewComment, { key: JSON.stringify([props.sessionId, props.absolutePath]),
+        sessionId: props.sessionId, file: props.absolutePath, t: key => translate(props, key) });
+    }
+    function PreviewComment({ sessionId, file, t }) {
+      const marker = React.useRef(null);
+      const [selection, setSelection] = React.useState(null);
+      const [editing, setEditing] = React.useState(null);
+      const rows = useReviewComments(sessionId);
+      React.useEffect(() => {
+        const frame = marker.current?.closest('[data-textpreview-url]');
+        if (!frame) return;
+        const visibility = new IntersectionObserver(entries => {
+          if (!entries[0].isIntersecting) { setSelection(null); setEditing(null); }
+        });
+        visibility.observe(frame);
+        return () => visibility.disconnect();
+      }, []);
+      React.useEffect(() => {
+        const frame = marker.current?.closest('[data-textpreview-url]');
+        if (!frame || editing) return;
+        const doc = frame.ownerDocument;
+        const inspect = () => {
+          const root = frame.querySelector('[data-document-markdown]');
+          const sel = doc.getSelection();
+          const range = sel && !sel.isCollapsed && sel.rangeCount ? sel.getRangeAt(0) : null;
+          if (!range || !root?.contains(range.commonAncestorContainer) || !range.toString().trim()) {
+            setSelection(null); return;
+          }
+          const prefix = doc.createRange();
+          prefix.selectNodeContents(root);
+          prefix.setEnd(range.startContainer, range.startOffset);
+          const start = prefix.toString().length;
+          const quote = range.toString(), text = root.textContent, end = start + quote.length;
+          const rect = range.getBoundingClientRect();
+          const visible = root.closest('[data-textpreview-content]')?.getBoundingClientRect();
+          if (visible && (rect.bottom < visible.top || rect.top > visible.bottom)) { setSelection(null); return; }
+          setSelection({ file, quote, repeated: text.indexOf(quote) !== text.lastIndexOf(quote),
+            before: text.slice(Math.max(0, start - 48), start), after: text.slice(end, end + 48),
+            x: rect.left, y: rect.bottom + 4 });
+        };
+        doc.addEventListener('selectionchange', inspect);
+        frame.addEventListener('scroll', inspect, true);
+        window.addEventListener('resize', inspect);
+        return () => {
+          doc.removeEventListener('selectionchange', inspect);
+          frame.removeEventListener('scroll', inspect, true);
+          window.removeEventListener('resize', inspect);
+        };
+      }, [file, editing]);
+      React.useEffect(() => {
+        const frame = marker.current?.closest('[data-textpreview-url]');
+        if (!frame || !globalThis.CSS?.highlights || !globalThis.Highlight) return;
+        const relevant = rows.filter(row => row.file === file);
+        if (!relevant.length) return;
+        const name = 'fps-document-comments';
+        const registry = globalThis.CSS.highlights;
+        const paint = registry.get(name) || new Highlight();
+        registry.set(name, paint);
+        let ranges = new Map();
+        function clear() { for (const range of ranges.values()) paint.delete(range); ranges.clear(); }
+        function refresh() {
+          clear();
+          const root = frame.querySelector('[data-document-markdown]');
+          if (!root) return;
+          const text = root.textContent;
+          for (const row of relevant) {
+            const range = reviewRange(root, findReviewQuote(text, row), row.quote.length);
+            if (range) { ranges.set(row, range); paint.add(range); }
+          }
+        }
+        function click(event) {
+          if (!frame.ownerDocument.getSelection()?.isCollapsed || event.target.closest('a, button, input, textarea')) return;
+          const point = frame.ownerDocument.caretRangeFromPoint?.(event.clientX, event.clientY);
+          if (!point) return;
+          for (const [row, range] of ranges) {
+            if (!range.isPointInRange(point.startContainer, point.startOffset)) continue;
+            setEditing({ ...row, x: event.clientX, y: event.clientY + 4 }); return;
+          }
+        }
+        refresh();
+        const observer = new MutationObserver(refresh);
+        observer.observe(frame, { childList: true, subtree: true, characterData: true });
+        frame.addEventListener('click', click);
+        return () => { observer.disconnect(); frame.removeEventListener('click', click); clear();
+          if (!paint.size) registry.delete(name); };
+      }, [file, rows]);
+      const active = editing || selection;
+      const close = () => { setEditing(null); setSelection(null); };
+      const width = editing ? Math.min(268, window.innerWidth - 16) : 90;
+      return h(React.Fragment, null, h('span', { hidden: true, ref: marker }),
+        active && ReactDOM.createPortal(h('div', { className: 'cw-comment-popup',
+          style: { left: Math.max(8, Math.min(active.x, window.innerWidth - width - 8)),
+            top: Math.max(8, Math.min(active.y, window.innerHeight - (editing ? 144 : 40))), width: editing ? width : undefined } },
+          editing ? h(CommentEditor, { t, initial: editing.note || '', onCancel: close, onSave: note => {
+            const { x, y, ...entry } = editing;
+            reviewComments.save(sessionId, { ...entry, note }); close();
+          } }) : h('button', { type: 'button', onMouseDown: e => e.preventDefault(),
+            onClick: () => { setEditing(selection); marker.current.ownerDocument.getSelection()?.removeAllRanges(); } },
+            h(Icon, { name: 'chat' }), t('commentAdd'))), marker.current.ownerDocument.body));
+    }
+
     function ComposerBase(props) {
       const session = props.useSession((value) => value);
       const promptAllowed = props.useAccess('session/prompt') !== false;
@@ -4372,6 +4647,7 @@ window.__ModuleLoader__.load({
       const nativeInput = props.useInput?.((value) => value);
       const sessionId = props.sessionId;
       const [text, setText] = React.useState(() => readDraft(sessionId));
+      const comments = useReviewComments(sessionId);
       const readAttachments = React.useCallback(() => attachmentDrafts.read(sessionId), [sessionId]);
       const { images, files, submission: draftSubmission } =
         React.useSyncExternalStore(attachmentDrafts.subscribe, readAttachments);
@@ -4495,7 +4771,7 @@ window.__ModuleLoader__.load({
         },
       }), []);
       const t = (key) => translate(props, key);
-      const empty = !text.trim() && !images.length && !files.length;
+      const empty = !text.trim() && !images.length && !files.length && !comments.length;
       const canSend = !unavailable && !draftLoading && !sending && !empty
         && !files.some((file) => ['error', 'uploading'].includes(draftFileStage(file, sessionId)?.status));
       const queueLength = nativeInput?.queue?.length ?? inbox?.['next-turn']?.length ?? 0;
@@ -4509,7 +4785,7 @@ window.__ModuleLoader__.load({
         && (!session?.subagent || session.subagent.address?.mode === 'continuable')
         && nativeInputIdle && typeof props.nativeKeyboard?.steerQueue === 'function';
       const planActive = plan && (plan.pending ? !plan.active : plan.active);
-      const slashQuery = images.length === 0 ? commandQuery(text) : null;
+      const slashQuery = images.length === 0 && !comments.length ? commandQuery(text) : null;
       const commandMenuVisible = commandLauncherOpen || (slashQuery !== null && commandDismissed !== text);
       const commandChoices = commandLauncherOpen && text.trim() && slashQuery === null
         ? commandRows.filter((row) => !row.hasInput) : commandRows;
@@ -4796,9 +5072,11 @@ window.__ModuleLoader__.load({
       async function submit(alternate = false) {
         const draft = text;
         const { images: draftImages, files: draftFiles } = readAttachments();
+        const draftComments = reviewComments.read(sessionId);
         if (!canSend) return;
+        if (!draft.trim() && !draftImages.length && !draftFiles.length && !draftComments.length) return;
         setError('');
-        const commandLine = draftImages.length === 0 && draftFiles.length === 0
+        const commandLine = draftImages.length === 0 && draftFiles.length === 0 && !draftComments.length
           && draft.trim().startsWith('/')
           ? draft.trim() : null;
         if (commandLine) {
@@ -4829,6 +5107,7 @@ window.__ModuleLoader__.load({
           const outgoingFiles = [];
           for (const file of draftFiles) outgoingFiles.push(await stageDraftFile(file));
           const send = (message, attachedImages, attachedFiles, signal) => {
+            message = reviewMessage(message, draftComments, t);
             const content = [
               ...(message.trim() ? [{ type: 'text', text: message }] : []),
               ...attachedImages.map(({ mediaType, data, name }) => ({ type: 'image', mediaType, data, name })),
@@ -4846,6 +5125,7 @@ window.__ModuleLoader__.load({
                 if (readDraft(sessionId) === draft) writeDraft(sessionId, '');
                 if (sessionRef.current === sessionId && voiceDraft.current.text === draft) setText('');
                 attachmentDrafts.finish(sessionId, draftToken, true);
+                reviewComments.accept(sessionId, draftComments);
               },
             });
             return binding.session.prompt(content, mode, signal, submission.requestId);
@@ -5023,6 +5303,7 @@ window.__ModuleLoader__.load({
           )),
         ) : null,
         h('div', { className: 'cw-composer-card', ref: cardRef, 'data-composer-card': '' },
+          comments.length ? h(CommentTray, { key: sessionId, comments, sessionId, t }) : null,
           sessionId ? h('div', { 'data-composer-overlay': '' },
             props.renderSlot(WORKBENCH_OVERLAY, {})) : null,
           props.renderSlot(WORKBENCH_ATTACHMENTS, {
@@ -5261,7 +5542,7 @@ window.__ModuleLoader__.load({
         'slots', 'locale', 'shortcuts', 'configForms', 'uiWorkspace', 'workspaces', 'sessions', 'remote',
       ],
       ...(typeof window !== 'undefined' && window.__CLAUDE_WORKBENCH_TEST__
-        ? { testHooks: { commandQuery, filterCommandRows, commandRowsFromDescriptors, commandInsertion, executeHostCommand, summarizeToolCall, summarizeWorkGroup, isDangerousPermission, rootModelGroup, formatTokenCount, contextPercent, mentionQuery, referenceRows, submitMode, formatBytes, voiceDraftInsertion, createSessionHistory, createAttachmentDrafts, createAttachmentStorage, compatibilityChecks, orderJobs, jobElapsed, registerComposer, bridgeNativeJobs, outputFingerprint } }
+        ? { testHooks: { commandQuery, filterCommandRows, commandRowsFromDescriptors, commandInsertion, executeHostCommand, summarizeToolCall, summarizeWorkGroup, isDangerousPermission, rootModelGroup, formatTokenCount, contextPercent, mentionQuery, referenceRows, submitMode, formatBytes, voiceDraftInsertion, createSessionHistory, createAttachmentDrafts, createAttachmentStorage, createReviewComments, findReviewQuote, reviewMessage, compatibilityChecks, orderJobs, jobElapsed, registerComposer, bridgeNativeJobs, outputFingerprint } }
         : {}),
       apply(ctx) {
         runtime.ctx = ctx;
@@ -5308,11 +5589,14 @@ window.__ModuleLoader__.load({
         }
         ctx.effect(() => {
           const style = document.createElement('style');
+          const syncComments = event => reviewComments.invalidate(event.key);
+          window.addEventListener('storage', syncComments);
           style.dataset.pluginCss = '@local/claude-code-workbench';
           style.textContent = CSS;
           document.head.appendChild(style);
           document.documentElement.setAttribute('data-workbench-theme', '');
           return () => {
+            window.removeEventListener('storage', syncComments);
             document.documentElement.removeAttribute('data-workbench-theme');
             style.remove();
           };
@@ -5424,6 +5708,12 @@ window.__ModuleLoader__.load({
               install('composer', () => ctx.slots.inject(
                 'conversation.composer.bar',
                 guardInjection('composer', () => registerComposer(ctx.slots)),
+              )),
+              install('Markdown review comments', () => ctx.slots.inject(
+                'sidebar.right.tab.document.actions',
+                guardInjection('Markdown review comments', () => ctx.slots.register({
+                  name: 'sidebar.right.tab.document.actions', id: 'fps-document-comments', locale: NS,
+                }, MarkdownCommentAction)),
               )),
               install('context tab', () => {
                 const tabs = ctx.get('sidebarRightTabs');

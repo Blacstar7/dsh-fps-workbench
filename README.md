@@ -51,6 +51,8 @@ Consecutive tool operations are summarized as files read, commands run, and file
 
 **Outputs** collects local files produced or explicitly linked in the current session. Open an image, report, or source file directly in DSH's native preview instead of hunting through the conversation. Files, Terminal, Browser, and native conversation views remain available from the header.
 
+Select text in a Markdown preview, click **Comment**, write your feedback, and save. The count above the composer shows pending comments for the current session. Click it to edit or remove a comment. Press Send with the input empty or add a message of your own. The task receives the file path, selected passage, and feedback for each comment. The count clears when DSH accepts the message.
+
 Open **⋯** beside a file to see its details or confirm the current version after previewing it. Confirmations are stored for that session on this client and support files up to 8 MiB. A content change flags the file for review. Identical content keeps its confirmation. Use **Refresh outputs** to check files edited outside the conversation.
 
 Output details show the recorded turn, step, and model route when associated with a write, or label a delivery or reply reference. With DSH's native Trajectory view available, the write action opens the corresponding tool call.
