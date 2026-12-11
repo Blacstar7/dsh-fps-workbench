@@ -6,17 +6,25 @@
 修复写明用户以前会遇到什么问题和升级后会怎样。两种语言保持相同的顺序和信息。
 -->
 
-## 未发布 / Unreleased
+## [0.1.84](https://github.com/Blacstar7/dsh-fps-workbench/releases/tag/v0.1.84) — 2026-12-11
 
 ### 简体中文
+
+#### 现在能用什么新功能
 
 - 从对话或「输出内容」点开 MP4、MOV 或 WebM，可以直接在右侧预览中播放、暂停或拖动进度条。切换文件时，上一段视频会暂停。
 - 在对话或「输出内容」中点开音频链接，右侧预览即可试听 WAV、MP3、M4A 等文件。点播放、暂停或拖动进度条，可以对照多段配音；切换样音会停止上一段。
 
+文件载入后即可播放。视频已在 DSH 桌面端实测 H.264 编码的 MP4 和 MOV，以及 VP9 编码的 WebM。其他编码的播放支持取决于客户端。
+
 ### English
+
+#### What you can do now
 
 - Open an MP4, MOV, or WebM from the conversation or **Outputs** to play, pause, or scrub through the video in the right sidebar. Switching files pauses the previous video.
 - Open an audio link in the conversation or **Outputs** to listen to WAV, MP3, and M4A files in the right sidebar. Play, pause, or scrub through a recording. Switching clips stops the previous one.
+
+Playback starts on demand after the file loads. Tested in DSH Desktop with H.264 in MP4 and MOV, and VP9 in WebM. Support for other codecs depends on the client.
 
 ## [0.1.83](https://github.com/Blacstar7/dsh-fps-workbench/releases/tag/v0.1.83) — 2026-12-11
 

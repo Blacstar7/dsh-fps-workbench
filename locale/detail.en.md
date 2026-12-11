@@ -6,6 +6,7 @@ FPS is a conversation workbench for DeepSeek Harness (DSH): follow long tasks, k
 
 ## What you can do
 
+- **Audio and video previews.** Open a WAV, MP3, M4A, MP4, MOV, or WebM from the conversation or **Outputs**. Play, pause, or drag the timeline directly in the right sidebar. Switching files pauses the previous clip.
 - **Markdown review comments.** Select a passage in the right-hand preview, click **Comment**, and save. Click the count above the message box to edit or remove feedback. Send with the input empty or add a message of your own. The current task receives the file path, selected text, and comment.
 
 - **Context and session outputs.** Open Context in the conversation header to see the model, session state, and estimated context composition. Outputs lists local files produced or explicitly linked in the session. Select a file to open DSH's native preview. Under **⋯**, confirm a version of a file up to 8 MiB or inspect the recorded write, delivery, or reference. Use **Refresh outputs** to check external edits. With native Trajectory enabled, **View write record** opens the associated tool call.
