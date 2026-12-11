@@ -6,6 +6,22 @@
 修复写明用户以前会遇到什么问题和升级后会怎样。两种语言保持相同的顺序和信息。
 -->
 
+## [0.1.83](https://github.com/Blacstar7/dsh-fps-workbench/releases/tag/v0.1.83) — 2026-12-11
+
+### 简体中文
+
+#### 现在能用什么新功能
+
+- **在 Markdown 原文旁写批注。** 在 DSH 右侧预览中选中文字，点「批注」，写下意见并保存。原文会高亮，输入框上方会显示「1 条批注」或对应的总数。点开条数可以编辑或移除意见。
+- **把批注交给当前任务。** 输入框留空直接发送，或写一句「继续」再发。任务会收到每条批注的文件路径、选中原文和意见。DSH 接收后，待发计数清空。切换中英文界面时，按钮、条数和发送说明会随语言切换，已写的意见保留原文。
+
+### English
+
+#### What you can do now
+
+- **Comment on a Markdown passage.** Select text in DSH’s right-hand preview, click **Comment**, enter your feedback, and save. The passage is highlighted and a count such as **1 Comment** or **2 Comments** appears above the message box. Click the count to edit or remove a comment.
+- **Send feedback to the current task.** Press Send with the input empty, or add a message such as “Continue.” The task receives the file path, selected passage, and feedback for each comment. The count clears when DSH accepts the message. Switching between Chinese and English updates the controls, count, and submission instructions while preserving your comments as written.
+
 ## [0.1.82](https://github.com/Blacstar7/dsh-fps-workbench/releases/tag/v0.1.82) — 2026-11-18
 
 ### 简体中文
