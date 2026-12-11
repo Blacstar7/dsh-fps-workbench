@@ -6,6 +6,16 @@
 修复写明用户以前会遇到什么问题和升级后会怎样。两种语言保持相同的顺序和信息。
 -->
 
+## 未发布 / Unreleased
+
+### 简体中文
+
+- 在对话或「输出内容」中点开音频链接，右侧预览即可试听 WAV、MP3、M4A 等文件。点播放、暂停或拖动进度条，可以对照多段配音；切换样音会停止上一段。
+
+### English
+
+- Open an audio link in the conversation or **Outputs** to listen to WAV, MP3, and M4A files in the right sidebar. Play, pause, or scrub through a recording. Switching clips stops the previous one.
+
 ## [0.1.83](https://github.com/Blacstar7/dsh-fps-workbench/releases/tag/v0.1.83) — 2026-12-11
 
 ### 简体中文

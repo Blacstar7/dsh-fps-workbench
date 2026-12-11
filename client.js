@@ -62,6 +62,9 @@ window.__ModuleLoader__.load({
     }
 
     const en = {
+      audioPreview: 'Audio preview', audioLoading: 'Loading audio…', audioRetry: 'Retry',
+      audioReadFailed: 'The audio file could not be read.', audioChanged: 'The file changed while loading. Reload to hear the new version.',
+      audioDecodeFailed: 'This audio could not be played. The encoding may be unsupported or the file may be damaged.',
       commentAdd: 'Comment', commentSave: 'Save', commentCancel: 'Cancel', commentDelete: 'Remove',
       commentEdit: 'Edit comment', commentOne: '1 Comment', commentMany: '{n} Comments',
       commentPrompt: 'Continue the current task using these document review comments.',
@@ -293,6 +296,9 @@ window.__ModuleLoader__.load({
       permissionEnable: 'Enable',
     };
     const zh = {
+      audioPreview: '音频试听', audioLoading: '正在载入音频…', audioRetry: '重试',
+      audioReadFailed: '未能读取音频文件。', audioChanged: '音频在载入过程中已更新，请重新载入试听。',
+      audioDecodeFailed: '这段音频无法播放，可能是编码不受支持或文件已损坏。',
       commentAdd: '批注', commentSave: '保存', commentCancel: '取消', commentDelete: '移除',
       commentEdit: '编辑批注', commentOne: '1 条批注', commentMany: '{n} 条批注',
       commentPrompt: '请根据以下文档批注继续当前任务。',
@@ -1074,6 +1080,13 @@ window.__ModuleLoader__.load({
       .cw-composer-files { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
       ::highlight(fps-document-comments) { background-color: color-mix(in srgb, var(--dsw-alias-brand-primary, #cb8847) 27%, transparent); }
       .cw-comment-tray { padding: 5px 12px; border-bottom: 1px solid var(--cw-border); }
+      .cw-audio-preview { box-sizing: border-box; width: min(100%, 540px); margin: clamp(20px, 6vh, 60px) auto;
+        padding: 0 16px; display: grid; gap: 12px; color: var(--cw-text); }
+      .cw-audio-preview strong { overflow-wrap: anywhere; font-size: 15px; }
+      .cw-audio-preview audio { width: 100%; min-width: 0; }
+      .cw-audio-preview p { margin: 0; font-size: 13px; color: var(--cw-text-secondary); }
+      .cw-audio-preview button { justify-self: start; cursor: pointer; font: inherit; color: var(--cw-accent);
+        border: 1px solid var(--cw-border); border-radius: 6px; padding: 4px 10px; background: var(--cw-surface); }
       .cw-comment-count, .cw-comment-popup button, .cw-comment-list button {
         display: inline-flex; align-items: center; gap: 5px; border: 0; border-radius: 5px;
         padding: 4px 7px; cursor: pointer; background: transparent; color: inherit; font: inherit;
@@ -3504,6 +3517,99 @@ window.__ModuleLoader__.load({
       return `dsh-resource://file/session/${encodeURIComponent(sessionId)}/${encodedPath}`;
     }
 
+    const AUDIO_BODY_ID = 'dsh-fps-workbench/audio';
+    const AUDIO_TYPES = {
+      wav: 'audio/wav', wave: 'audio/wav', mp3: 'audio/mpeg', m4a: 'audio/mp4', aac: 'audio/aac',
+      flac: 'audio/flac', ogg: 'audio/ogg', oga: 'audio/ogg', opus: 'audio/ogg; codecs=opus', weba: 'audio/webm',
+    };
+
+    function audioFileTarget(address) {
+      const match = /^dsh-resource:\/\/file\/session\/([^/?#]+)\/([^?#]+)(?:[?#].*)?$/u.exec(address);
+      if (!match) return null;
+      try {
+        return { sessionId: decodeURIComponent(match[1]), path: decodeURIComponent(match[2]) };
+      } catch { return null; }
+    }
+
+    // The Host picks its configured range size. Keep each range in a Blob so large
+    // recordings never require a single full-file JavaScript byte array.
+    async function loadAudioFile(files, sessionId, path, signal, onProgress) {
+      const parts = [];
+      let offset = 0, version;
+      for (;;) {
+        signal.throwIfAborted();
+        const reply = await files.readBytes(sessionId, path, { range: { offset } }, signal);
+        signal.throwIfAborted();
+        if (!reply?.ok) throw new Error('audioReadFailed');
+        const page = reply.value;
+        if (version !== undefined && page.version !== version) throw new Error('audioChanged');
+        version = page.version;
+        const data = page.data instanceof Uint8Array ? page.data : new Uint8Array(page.data);
+        if (page.offset !== offset || (!data.length && !page.eof)) throw new Error('audioReadFailed');
+        parts.push(new Blob([data]));
+        offset += data.length;
+        if (page.eof) {
+          if (Number.isFinite(page.bytes) && page.bytes !== offset) throw new Error('audioChanged');
+          const type = AUDIO_TYPES[path.split('.').pop().toLowerCase()];
+          return { blob: new Blob(parts, { type }), version };
+        }
+        if (page.bytes > 0) onProgress(Math.min(99, Math.floor(offset / page.bytes * 100)));
+      }
+    }
+
+    function AudioPlayer({ files, sessionId, path, content, t }) {
+      const [src, setSrc] = React.useState('');
+      const [percent, setPercent] = React.useState(null);
+      const [error, setError] = React.useState('');
+      const player = React.useRef(null);
+      React.useLayoutEffect(() => {
+        const audio = player.current;
+        return () => { audio?.pause(); };
+      }, [src, error]);
+      const report = React.useRef(content);
+      report.current = content;
+      React.useEffect(() => {
+        const request = new AbortController();
+        let url;
+        loadAudioFile(files, sessionId, path, request.signal, setPercent).then(({ blob, version }) => {
+          if (request.signal.aborted) return;
+          url = URL.createObjectURL(blob);
+          setSrc(url);
+          report.current.loaded(version);
+        }).catch(cause => {
+          if (request.signal.aborted) return;
+          setError(cause?.message === 'audioChanged' ? 'audioChanged' : 'audioReadFailed');
+          report.current.failed();
+        });
+        return () => {
+          request.abort();
+          if (url) URL.revokeObjectURL(url);
+        };
+      }, [files, sessionId, path]);
+      const name = path.split(/[\\/]/).pop();
+      return h('section', { className: 'cw-audio-preview', 'aria-label': t('audioPreview') },
+        h('strong', null, name),
+        error ? h(React.Fragment, null, h('p', { role: 'alert' }, t(error)),
+          h('button', { type: 'button', onClick: content.reload }, t('audioRetry')))
+          : src ? h('audio', { ref: player, src, controls: true, preload: 'metadata', 'aria-label': name,
+            onPlay: ({ currentTarget }) => {
+              for (const other of currentTarget.ownerDocument.querySelectorAll('.cw-audio-preview audio')) {
+                if (other !== currentTarget && !other.paused) other.pause();
+              }
+            },
+            onError: () => setError('audioDecodeFailed'),
+          })
+          : h('p', { role: 'status' }, t('audioLoading') + (percent === null ? '' : ' ' + percent + '%')));
+    }
+
+    function AudioPreview(props) {
+      const { tab } = props.useTabInfo();
+      const target = audioFileTarget(props.resourceAddress);
+      if (!tab.visible || props.content?.kind !== 'renderer' || !target) return null;
+      return h(AudioPlayer, { key: JSON.stringify([props.resourceAddress, props.content.revision]),
+        ...target, files: props.files, content: props.content, t: key => translate(props, key) });
+    }
+
     const OUTPUT_IMAGE_TYPES = {
       avif: 'image/avif', bmp: 'image/bmp', gif: 'image/gif', ico: 'image/x-icon',
       jpeg: 'image/jpeg', jpg: 'image/jpeg', png: 'image/png', svg: 'image/svg+xml', webp: 'image/webp',
@@ -5542,7 +5648,7 @@ window.__ModuleLoader__.load({
         'slots', 'locale', 'shortcuts', 'configForms', 'uiWorkspace', 'workspaces', 'sessions', 'remote',
       ],
       ...(typeof window !== 'undefined' && window.__CLAUDE_WORKBENCH_TEST__
-        ? { testHooks: { commandQuery, filterCommandRows, commandRowsFromDescriptors, commandInsertion, executeHostCommand, summarizeToolCall, summarizeWorkGroup, isDangerousPermission, rootModelGroup, formatTokenCount, contextPercent, mentionQuery, referenceRows, submitMode, formatBytes, voiceDraftInsertion, createSessionHistory, createAttachmentDrafts, createAttachmentStorage, createReviewComments, findReviewQuote, reviewMessage, compatibilityChecks, orderJobs, jobElapsed, registerComposer, bridgeNativeJobs, outputFingerprint } }
+        ? { testHooks: { commandQuery, filterCommandRows, commandRowsFromDescriptors, commandInsertion, executeHostCommand, summarizeToolCall, summarizeWorkGroup, isDangerousPermission, rootModelGroup, formatTokenCount, contextPercent, mentionQuery, referenceRows, submitMode, formatBytes, voiceDraftInsertion, createSessionHistory, createAttachmentDrafts, createAttachmentStorage, createReviewComments, findReviewQuote, reviewMessage, audioFileTarget, loadAudioFile, compatibilityChecks, orderJobs, jobElapsed, registerComposer, bridgeNativeJobs, outputFingerprint } }
         : {}),
       apply(ctx) {
         runtime.ctx = ctx;
@@ -5654,6 +5760,18 @@ window.__ModuleLoader__.load({
         } catch (error) {
           reportDiagnostic(`theme registration failed: ${error?.message || error}`);
         }
+
+        ctx.inject(['documentPreviews', 'remote.workspaceFiles'], scope => {
+          const files = scope.remote.workspaceFiles;
+          const extensions = Object.keys(AUDIO_TYPES);
+          scope.effect(() => scope.slots.inject('sidebar.right.tab.document', () => scope.slots.register({
+            name: 'sidebar.right.tab.document', key: AUDIO_BODY_ID, locale: NS,
+          }, props => h(AudioPreview, { ...props, files }))), 'fps: audio preview player');
+          scope.effect(() => scope.documentPreviews.register({
+            id: AUDIO_BODY_ID, extensions, binaryExtensions: extensions,
+            loading: 'renderer', title: () => translate({}, 'audioPreview'),
+          }), 'fps: audio preview file types');
+        });
 
         function install(label, register) {
           try {
