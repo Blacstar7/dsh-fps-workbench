@@ -62,9 +62,11 @@ window.__ModuleLoader__.load({
     }
 
     const en = {
-      audioPreview: 'Audio preview', audioLoading: 'Loading audio…', audioRetry: 'Retry',
-      audioReadFailed: 'The audio file could not be read.', audioChanged: 'The file changed while loading. Reload to hear the new version.',
+      audioPreview: 'Audio preview', audioLoading: 'Loading audio…', mediaRetry: 'Retry',
+      mediaReadFailed: 'The media file could not be read.', mediaChanged: 'The file changed while loading. Reload to open the new version.',
       audioDecodeFailed: 'This audio could not be played. The encoding may be unsupported or the file may be damaged.',
+      videoPreview: 'Video preview', videoLoading: 'Loading video…',
+      videoDecodeFailed: 'This video could not be played. The video codec may be unsupported or the file may be damaged.',
       commentAdd: 'Comment', commentSave: 'Save', commentCancel: 'Cancel', commentDelete: 'Remove',
       commentEdit: 'Edit comment', commentOne: '1 Comment', commentMany: '{n} Comments',
       commentPrompt: 'Continue the current task using these document review comments.',
@@ -296,9 +298,11 @@ window.__ModuleLoader__.load({
       permissionEnable: 'Enable',
     };
     const zh = {
-      audioPreview: '音频试听', audioLoading: '正在载入音频…', audioRetry: '重试',
-      audioReadFailed: '未能读取音频文件。', audioChanged: '音频在载入过程中已更新，请重新载入试听。',
+      audioPreview: '音频试听', audioLoading: '正在载入音频…', mediaRetry: '重试',
+      mediaReadFailed: '未能读取媒体文件。', mediaChanged: '文件在载入过程中已更新，请重新载入。',
       audioDecodeFailed: '这段音频无法播放，可能是编码不受支持或文件已损坏。',
+      videoPreview: '视频预览', videoLoading: '正在载入视频…',
+      videoDecodeFailed: '这段视频无法播放，可能是视频编码不受支持或文件已损坏。',
       commentAdd: '批注', commentSave: '保存', commentCancel: '取消', commentDelete: '移除',
       commentEdit: '编辑批注', commentOne: '1 条批注', commentMany: '{n} 条批注',
       commentPrompt: '请根据以下文档批注继续当前任务。',
@@ -1080,12 +1084,15 @@ window.__ModuleLoader__.load({
       .cw-composer-files { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
       ::highlight(fps-document-comments) { background-color: color-mix(in srgb, var(--dsw-alias-brand-primary, #cb8847) 27%, transparent); }
       .cw-comment-tray { padding: 5px 12px; border-bottom: 1px solid var(--cw-border); }
-      .cw-audio-preview { box-sizing: border-box; width: min(100%, 540px); margin: clamp(20px, 6vh, 60px) auto;
+      .cw-media-preview { box-sizing: border-box; width: min(100%, 540px); margin: clamp(20px, 6vh, 60px) auto;
         padding: 0 16px; display: grid; gap: 12px; color: var(--cw-text); }
-      .cw-audio-preview strong { overflow-wrap: anywhere; font-size: 15px; }
-      .cw-audio-preview audio { width: 100%; min-width: 0; }
-      .cw-audio-preview p { margin: 0; font-size: 13px; color: var(--cw-text-secondary); }
-      .cw-audio-preview button { justify-self: start; cursor: pointer; font: inherit; color: var(--cw-accent);
+      .cw-media-preview strong { overflow-wrap: anywhere; font-size: 15px; }
+      .cw-media-preview audio, .cw-media-preview video { width: 100%; min-width: 0; }
+      .cw-video-preview { width: 100%; margin: 16px auto; }
+      .cw-video-preview video { display: block; height: auto; max-height: 70vh; object-fit: contain; background: #111; border-radius: 6px; }
+      .cw-video-preview video:fullscreen { height: 100%; max-height: none; border-radius: 0; }
+      .cw-media-preview p { margin: 0; font-size: 13px; color: var(--cw-text-secondary); }
+      .cw-media-preview button { justify-self: start; cursor: pointer; font: inherit; color: var(--cw-accent);
         border: 1px solid var(--cw-border); border-radius: 6px; padding: 4px 10px; background: var(--cw-surface); }
       .cw-comment-count, .cw-comment-popup button, .cw-comment-list button {
         display: inline-flex; align-items: center; gap: 5px; border: 0; border-radius: 5px;
@@ -3517,13 +3524,13 @@ window.__ModuleLoader__.load({
       return `dsh-resource://file/session/${encodeURIComponent(sessionId)}/${encodedPath}`;
     }
 
-    const AUDIO_BODY_ID = 'dsh-fps-workbench/audio';
-    const AUDIO_TYPES = {
+    const MEDIA_TYPES = {
       wav: 'audio/wav', wave: 'audio/wav', mp3: 'audio/mpeg', m4a: 'audio/mp4', aac: 'audio/aac',
       flac: 'audio/flac', ogg: 'audio/ogg', oga: 'audio/ogg', opus: 'audio/ogg; codecs=opus', weba: 'audio/webm',
+      mp4: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm',
     };
 
-    function audioFileTarget(address) {
+    function mediaFileTarget(address) {
       const match = /^dsh-resource:\/\/file\/session\/([^/?#]+)\/([^?#]+)(?:[?#].*)?$/u.exec(address);
       if (!match) return null;
       try {
@@ -3533,52 +3540,52 @@ window.__ModuleLoader__.load({
 
     // The Host picks its configured range size. Keep each range in a Blob so large
     // recordings never require a single full-file JavaScript byte array.
-    async function loadAudioFile(files, sessionId, path, signal, onProgress) {
+    async function loadMediaFile(files, sessionId, path, signal, onProgress) {
       const parts = [];
       let offset = 0, version;
       for (;;) {
         signal.throwIfAborted();
         const reply = await files.readBytes(sessionId, path, { range: { offset } }, signal);
         signal.throwIfAborted();
-        if (!reply?.ok) throw new Error('audioReadFailed');
+        if (!reply?.ok) throw new Error('mediaReadFailed');
         const page = reply.value;
-        if (version !== undefined && page.version !== version) throw new Error('audioChanged');
+        if (version !== undefined && page.version !== version) throw new Error('mediaChanged');
         version = page.version;
         const data = page.data instanceof Uint8Array ? page.data : new Uint8Array(page.data);
-        if (page.offset !== offset || (!data.length && !page.eof)) throw new Error('audioReadFailed');
+        if (page.offset !== offset || (!data.length && !page.eof)) throw new Error('mediaReadFailed');
         parts.push(new Blob([data]));
         offset += data.length;
         if (page.eof) {
-          if (Number.isFinite(page.bytes) && page.bytes !== offset) throw new Error('audioChanged');
-          const type = AUDIO_TYPES[path.split('.').pop().toLowerCase()];
+          if (Number.isFinite(page.bytes) && page.bytes !== offset) throw new Error('mediaChanged');
+          const type = MEDIA_TYPES[path.split('.').pop().toLowerCase()];
           return { blob: new Blob(parts, { type }), version };
         }
         if (page.bytes > 0) onProgress(Math.min(99, Math.floor(offset / page.bytes * 100)));
       }
     }
 
-    function AudioPlayer({ files, sessionId, path, content, t }) {
+    function MediaPlayer({ kind, files, sessionId, path, content, t }) {
       const [src, setSrc] = React.useState('');
       const [percent, setPercent] = React.useState(null);
       const [error, setError] = React.useState('');
       const player = React.useRef(null);
       React.useLayoutEffect(() => {
-        const audio = player.current;
-        return () => { audio?.pause(); };
+        const media = player.current;
+        return () => { media?.pause(); };
       }, [src, error]);
       const report = React.useRef(content);
       report.current = content;
       React.useEffect(() => {
         const request = new AbortController();
         let url;
-        loadAudioFile(files, sessionId, path, request.signal, setPercent).then(({ blob, version }) => {
+        loadMediaFile(files, sessionId, path, request.signal, setPercent).then(({ blob, version }) => {
           if (request.signal.aborted) return;
           url = URL.createObjectURL(blob);
           setSrc(url);
           report.current.loaded(version);
         }).catch(cause => {
           if (request.signal.aborted) return;
-          setError(cause?.message === 'audioChanged' ? 'audioChanged' : 'audioReadFailed');
+          setError(cause?.message === 'mediaChanged' ? 'mediaChanged' : 'mediaReadFailed');
           report.current.failed();
         });
         return () => {
@@ -3587,27 +3594,30 @@ window.__ModuleLoader__.load({
         };
       }, [files, sessionId, path]);
       const name = path.split(/[\\/]/).pop();
-      return h('section', { className: 'cw-audio-preview', 'aria-label': t('audioPreview') },
+      return h('section', { className: 'cw-media-preview cw-' + kind + '-preview', 'aria-label': t(kind + 'Preview') },
         h('strong', null, name),
         error ? h(React.Fragment, null, h('p', { role: 'alert' }, t(error)),
-          h('button', { type: 'button', onClick: content.reload }, t('audioRetry')))
-          : src ? h('audio', { ref: player, src, controls: true, preload: 'metadata', 'aria-label': name,
+          h('button', { type: 'button', onClick: content.reload }, t('mediaRetry')))
+          : src ? h(kind, { ref: player, src, controls: true, preload: 'metadata', playsInline: kind === 'video' || undefined, 'aria-label': name,
             onPlay: ({ currentTarget }) => {
-              for (const other of currentTarget.ownerDocument.querySelectorAll('.cw-audio-preview audio')) {
+              for (const other of currentTarget.ownerDocument.querySelectorAll('.cw-media-preview :is(audio, video)')) {
                 if (other !== currentTarget && !other.paused) other.pause();
               }
             },
-            onError: () => setError('audioDecodeFailed'),
+            onLoadedMetadata: ({ currentTarget }) => {
+              if (kind === 'video' && !currentTarget.videoWidth) setError('videoDecodeFailed');
+            },
+            onError: () => setError(kind + 'DecodeFailed'),
           })
-          : h('p', { role: 'status' }, t('audioLoading') + (percent === null ? '' : ' ' + percent + '%')));
+          : h('p', { role: 'status' }, t(kind + 'Loading') + (percent === null ? '' : ' ' + percent + '%')));
     }
 
-    function AudioPreview(props) {
+    function MediaPreview(props) {
       const { tab } = props.useTabInfo();
-      const target = audioFileTarget(props.resourceAddress);
+      const target = mediaFileTarget(props.resourceAddress);
       if (!tab.visible || props.content?.kind !== 'renderer' || !target) return null;
-      return h(AudioPlayer, { key: JSON.stringify([props.resourceAddress, props.content.revision]),
-        ...target, files: props.files, content: props.content, t: key => translate(props, key) });
+      return h(MediaPlayer, { key: JSON.stringify([props.resourceAddress, props.content.revision]),
+        ...target, kind: props.kind, files: props.files, content: props.content, t: key => translate(props, key) });
     }
 
     const OUTPUT_IMAGE_TYPES = {
@@ -5648,7 +5658,7 @@ window.__ModuleLoader__.load({
         'slots', 'locale', 'shortcuts', 'configForms', 'uiWorkspace', 'workspaces', 'sessions', 'remote',
       ],
       ...(typeof window !== 'undefined' && window.__CLAUDE_WORKBENCH_TEST__
-        ? { testHooks: { commandQuery, filterCommandRows, commandRowsFromDescriptors, commandInsertion, executeHostCommand, summarizeToolCall, summarizeWorkGroup, isDangerousPermission, rootModelGroup, formatTokenCount, contextPercent, mentionQuery, referenceRows, submitMode, formatBytes, voiceDraftInsertion, createSessionHistory, createAttachmentDrafts, createAttachmentStorage, createReviewComments, findReviewQuote, reviewMessage, audioFileTarget, loadAudioFile, compatibilityChecks, orderJobs, jobElapsed, registerComposer, bridgeNativeJobs, outputFingerprint } }
+        ? { testHooks: { commandQuery, filterCommandRows, commandRowsFromDescriptors, commandInsertion, executeHostCommand, summarizeToolCall, summarizeWorkGroup, isDangerousPermission, rootModelGroup, formatTokenCount, contextPercent, mentionQuery, referenceRows, submitMode, formatBytes, voiceDraftInsertion, createSessionHistory, createAttachmentDrafts, createAttachmentStorage, createReviewComments, findReviewQuote, reviewMessage, mediaFileTarget, loadMediaFile, compatibilityChecks, orderJobs, jobElapsed, registerComposer, bridgeNativeJobs, outputFingerprint } }
         : {}),
       apply(ctx) {
         runtime.ctx = ctx;
@@ -5763,14 +5773,16 @@ window.__ModuleLoader__.load({
 
         ctx.inject(['documentPreviews', 'remote.workspaceFiles'], scope => {
           const files = scope.remote.workspaceFiles;
-          const extensions = Object.keys(AUDIO_TYPES);
-          scope.effect(() => scope.slots.inject('sidebar.right.tab.document', () => scope.slots.register({
-            name: 'sidebar.right.tab.document', key: AUDIO_BODY_ID, locale: NS,
-          }, props => h(AudioPreview, { ...props, files }))), 'fps: audio preview player');
-          scope.effect(() => scope.documentPreviews.register({
-            id: AUDIO_BODY_ID, extensions, binaryExtensions: extensions,
-            loading: 'renderer', title: () => translate({}, 'audioPreview'),
-          }), 'fps: audio preview file types');
+          for (const kind of ['audio', 'video']) {
+            const id = 'dsh-fps-workbench/' + kind;
+            const extensions = Object.keys(MEDIA_TYPES).filter(ext => MEDIA_TYPES[ext].startsWith(kind + '/'));
+            scope.effect(() => scope.slots.inject('sidebar.right.tab.document', () => scope.slots.register({
+              name: 'sidebar.right.tab.document', key: id, locale: NS,
+            }, props => h(MediaPreview, { ...props, kind, files }))), 'fps: ' + kind + ' preview player');
+            scope.effect(() => scope.documentPreviews.register({
+              id, extensions, binaryExtensions: extensions, loading: 'renderer', title: () => translate({}, kind + 'Preview'),
+            }), 'fps: ' + kind + ' preview file types');
+          }
         });
 
         function install(label, register) {

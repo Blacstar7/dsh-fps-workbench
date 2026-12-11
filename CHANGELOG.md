@@ -10,10 +10,12 @@
 
 ### 简体中文
 
+- 从对话或「输出内容」点开 MP4、MOV 或 WebM，可以直接在右侧预览中播放、暂停或拖动进度条。切换文件时，上一段视频会暂停。
 - 在对话或「输出内容」中点开音频链接，右侧预览即可试听 WAV、MP3、M4A 等文件。点播放、暂停或拖动进度条，可以对照多段配音；切换样音会停止上一段。
 
 ### English
 
+- Open an MP4, MOV, or WebM from the conversation or **Outputs** to play, pause, or scrub through the video in the right sidebar. Switching files pauses the previous video.
 - Open an audio link in the conversation or **Outputs** to listen to WAV, MP3, and M4A files in the right sidebar. Play, pause, or scrub through a recording. Switching clips stops the previous one.
 
 ## [0.1.83](https://github.com/Blacstar7/dsh-fps-workbench/releases/tag/v0.1.83) — 2026-12-11

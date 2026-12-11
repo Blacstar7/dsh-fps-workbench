@@ -51,6 +51,8 @@ Consecutive tool operations are summarized as files read, commands run, and file
 
 **Outputs** collects local files produced or explicitly linked in the current session. Open an image, report, or source file directly in DSH's native preview instead of hunting through the conversation. Files, Terminal, Browser, and native conversation views remain available from the header.
 
+Open an MP4, MOV, or WebM video from the conversation or **Outputs** to watch it in the right sidebar. Press Play or Pause, or drag the timeline to review a frame. Playback depends on the video codec supported by your DSH client.
+
 Open a WAV, MP3, or M4A file from the conversation or **Outputs** to listen in the right sidebar. Press Play, pause, change the volume, or scrub to a timestamp. Switching to another clip stops the previous one. Playback depends on the codecs supported by the DSH client.
 
 Select text in a Markdown preview, click **Comment**, write your feedback, and save. The count above the composer shows pending comments for the current session. Click it to edit or remove a comment. Press Send with the input empty or add a message of your own. The task receives the file path, selected passage, and feedback for each comment. The count clears when DSH accepts the message.
