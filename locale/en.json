@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Four-pointed star",
-    "description": "A DeepSeek Harness conversation workbench with long-task status, session outputs, tool summaries, persistent attachment drafts, native voice integration, provider usage, compatibility checks, vision fallback, and optional image generation.",
+    "description": "Comment on Markdown drafts and play audio or video beside your DSH conversation. Track tasks, check which files changed, and pick up unsent drafts.",
     "detail": "locale/detail.en.md"
   }
 }

@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Four-pointed star",
-    "description": "DeepSeek Harness 会话工作台，支持长任务状态、会话产物、工具摘要、附件持久化、原生语音接入、服务商用量、兼容性自检、识图转接和可选生图。",
+    "description": "在 DSH 对话里给 Markdown 文稿写批注，试听音频或播放视频。查看任务进度，核对文件是否改过，切换会话后继续编辑草稿。",
     "detail": "locale/detail.zh.md"
   }
 }

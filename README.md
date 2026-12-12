@@ -1,155 +1,107 @@
 # Four-pointed star (FPS)
 
-[GitHub repository](https://github.com/Blacstar7/dsh-fps-workbench) · [Plugin catalog](https://awesome-dsh-plugin.com/p/Blacstar7/dsh-fps-workbench/) · [Changelog](https://github.com/Blacstar7/dsh-fps-workbench/blob/main/CHANGELOG.md) · [npm](https://www.npmjs.com/package/dsh-fps-workbench)
+[简体中文](https://github.com/Blacstar7/dsh-fps-workbench/blob/main/README.zh.md) · [Install](#install) · [User guide](https://github.com/Blacstar7/dsh-fps-workbench/blob/main/locale/detail.en.md) · [Changelog](https://github.com/Blacstar7/dsh-fps-workbench/blob/main/CHANGELOG.md) · [Plugin catalog](https://awesome-dsh-plugin.com/p/Blacstar7/dsh-fps-workbench/) · [npm](https://www.npmjs.com/package/dsh-fps-workbench) · [GitHub](https://github.com/Blacstar7/dsh-fps-workbench)
 
-**Follow the work. Keep the draft. Find the result.**
+FPS is a plugin for **DeepSeek Harness (DSH)**. Open a Markdown draft beside the conversation, select the passages you want changed, and leave a comment on each. When you’ve finished reading, send the comments together. The agent gets each note with the original text and file path.
 
-[简体中文](README.zh.md) · [Install](#install) · [Changelog](CHANGELOG.md) · [Detailed guide](locale/detail.en.md)
+The screenshots follow a short film called *The Last Ferry*. Its script, two voice takes, and a rough cut are all linked in one conversation. You can read the script, compare the takes, and watch the cut while you write your feedback.
 
-FPS is a conversation workbench for **DeepSeek Harness (DSH)**. It brings tool summaries, long-task status, session outputs, recoverable attachment drafts, and provider usage into the conversation. A quiet interface in light and dark mode helps you follow an agent from the first instruction to the finished files.
+![The Last Ferry in DSH, with the conversation and sidebar open side by side](https://raw.githubusercontent.com/Blacstar7/dsh-fps-workbench/v0.1.85/docs/screenshots/en/01-workspace.jpg)
 
-DSH continues to own sessions, tool execution, permissions, voice transcription, and file previews. FPS makes that work easier to follow and adds practical tools around it.
-
-![FPS dark workspace with context, tasks, and outputs](https://raw.githubusercontent.com/Blacstar7/dsh-fps-workbench/v0.1.79/docs/screenshots/en/01-workspace.jpg)
-
-> Captured fullscreen in dark mode with the left sidebar expanded in DSH Desktop, using a dedicated demonstration workspace and the development build used to validate v0.1.79 (its local package label may show an older version). This README uses English UI and demo text; the Chinese README has separate Chinese captures. Sample quality-check results illustrate the interface, not a product benchmark.
-
-## What makes FPS useful
-
-| When you… | FPS helps you… |
-| --- | --- |
-| Leave an agent on a long task | See plan steps and background jobs separately, with actual states and elapsed time. |
-| Return to a busy conversation | Read a compact summary of file reads, commands, and edits; expand native details when needed. |
-| Need the deliverable | Find images, reports, and source files together in **Outputs**, then open native previews. |
-| Switch sessions before sending | Recover text, images, and files, including saved attachments after a reload. |
-| Use several providers | See supported balances, spending, and quotas without configuring a fixed list of vendors. |
-| Update DSH | Inspect integration availability with a passive compatibility check and copy a clean diagnostic summary. |
+Captured in a DSH Desktop demo session. The ferry image was generated with AI.
 
 ## Install
 
-Requires **DSH 0.2.2-rc.1 or later**, with the desktop or Web conversation components. Current desktop changes were validated on macOS with DSH `0.2.2-rc.2`; other hosts may expose different optional capabilities.
-
-In **Plugins → Add plugin**, choose the npm registry and enter **`dsh-fps-workbench`**, or use:
+You’ll need **DSH 0.2.2-rc.1 or later** with the Desktop or Web conversation components enabled. In **Plugins → Add plugin**, choose the npm registry and enter `dsh-fps-workbench`. For Desktop, you can also run this command.
 
 ```sh
 dsh plugin --profile desktop add dsh-fps-workbench
 ```
 
-Use `web` instead of `desktop` for a Web profile. A prebuilt `.tgz` is also available from [GitHub Releases](https://github.com/Blacstar7/dsh-fps-workbench/releases/latest). Restart DSH if prompted. Published releases and unreleased changes are distinguished in the [changelog](CHANGELOG.md).
+For a Web profile, replace `desktop` with `web`. A prebuilt `.tgz` is available from [GitHub Releases](https://github.com/Blacstar7/dsh-fps-workbench/releases/latest). Restart DSH if prompted.
 
-## Follow long tasks without losing the details
+## Comment on the script
 
-The **Context** button in the conversation header opens workspace and model information, estimated context composition, task status, and outputs.
+The script opens with “Just before the last ferry leaves, all you can hear on the pier is the wind.” Say you’d like to hear the pier before the narration starts. Select that sentence in the preview, click **Comment**, and leave a note.
 
-**Plan steps** show the plan currently reported by DSH. A later turn can replace or clear that plan; this is not a permanent checklist for the whole session. **Background jobs** show reported states and elapsed time, with finished jobs collected into a collapsed group. Open the native job controls to inspect logs or stop a job. A running render alone does not create a plan, and FPS does not invent a percentage when DSH has not supplied progress.
+> We can hear the rope hit the deck here. Keep two seconds of location sound.
 
-![A finished background job opened in the native DSH log view](https://raw.githubusercontent.com/Blacstar7/dsh-fps-workbench/v0.1.79/docs/screenshots/en/02-tasks.jpg)
+Click **Save**. The passage stays highlighted and the number of pending comments appears above the message box.
 
-Consecutive tool operations are summarized as files read, commands run, and filenames changed. Click a summary to expand the original DSH details and tool inspector. The animated FPS mark and `ThinKing` elapsed-time line make ongoing work visible; reduced-motion preferences are respected.
+![The highlighted script and 3 Comments above the message box](https://raw.githubusercontent.com/Blacstar7/dsh-fps-workbench/v0.1.85/docs/screenshots/en/02-comments.jpg)
 
-## Keep results within reach
+Click **3 Comments** to edit or remove a note. You can send the comments on their own or add an instruction such as “Revise the script first. Wait for my go-ahead before recording.” Once DSH accepts the message, the submitted comments leave the list.
 
-**Outputs** collects local files produced or explicitly linked in the current session. Open an image, report, or source file directly in DSH's native preview instead of hunting through the conversation. Files, Terminal, Browser, and native conversation views remain available from the header.
+## Watch a cut and compare voice takes
 
-Open an MP4, MOV, or WebM video from the conversation or **Outputs** to watch it in the right sidebar. Press Play or Pause, or drag the timeline to review a frame. Playback depends on the video codec supported by your DSH client.
+Open an **MP4, MOV, or WebM** from the conversation or **Context → Outputs**. The video opens in the right sidebar. To watch the opening shot again, pause the video, drag the timeline back to the start, and press Play.
 
-Open a WAV, MP3, or M4A file from the conversation or **Outputs** to listen in the right sidebar. Press Play, pause, change the volume, or scrub to a timestamp. Switching to another clip stops the previous one. Playback depends on the codecs supported by the DSH client.
+![The rough cut of The Last Ferry with playback controls and a video timeline](https://raw.githubusercontent.com/Blacstar7/dsh-fps-workbench/v0.1.85/docs/screenshots/en/03-video.jpg)
 
-Select text in a Markdown preview, click **Comment**, write your feedback, and save. The count above the composer shows pending comments for the current session. Click it to edit or remove a comment. Press Send with the input empty or add a message of your own. The task receives the file path, selected passage, and feedback for each comment. The count clears when DSH accepts the message.
+To compare the pause before the line about Joe, listen to take A, then open take B. The first take pauses automatically. You can adjust the volume or drag the timeline to hear the same line again. Audio formats include **WAV, MP3, and M4A**.
 
-Open **⋯** beside a file to see its details or confirm the current version after previewing it. Confirmations are stored for that session on this client and support files up to 8 MiB. A content change flags the file for review. Identical content keeps its confirmation. Use **Refresh outputs** to check files edited outside the conversation.
+![Voice takes in the conversation and the audio player in the sidebar](https://raw.githubusercontent.com/Blacstar7/dsh-fps-workbench/v0.1.85/docs/screenshots/en/04-audio.jpg)
 
-Output details show the recorded turn, step, and model route when associated with a write, or label a delivery or reply reference. With DSH's native Trajectory view available, the write action opens the corresponding tool call.
+Playback is available once the file loads. Codec support depends on your client. Tests on macOS with DSH Desktop `0.2.3-alpha.2` covered the three audio formats above, H.264 in MP4 and MOV, and VP9 in WebM.
 
-![A session output opened in DSH's native preview, in dark mode](https://raw.githubusercontent.com/Blacstar7/dsh-fps-workbench/v0.1.79/docs/screenshots/en/03-preview.jpg)
+## Check whether a file has changed
 
-Context categories are **estimates**, not a provider billing statement. The panel shows messages, tools, system prompt, and available space, alongside session information.
+Open **Context** in the conversation header. **Outputs** lists local files the agent created or linked in its replies. Click a file to preview an image, a document, or source code.
 
-## Drafts that survive a detour
+After checking the subtitles, click **⋯ → Confirm current version** next to `Captions.srt`. In this example, a line was added to the file. Its name stayed the same, but the label changed from **Confirmed** to **Content changed**. Click **Refresh outputs** to pick up edits made in another app.
 
-Paste an image, attach a file, type `/` for commands, or use `@` for file and session references. Each session keeps its own draft. Saved image and file attachments return after switching sessions **and after reloading the same client profile**.
+![Files in Outputs with their review status and version controls](https://raw.githubusercontent.com/Blacstar7/dsh-fps-workbench/v0.1.85/docs/screenshots/en/05-outputs.jpg)
 
-![Saved image and file draft with the native voice input control](https://raw.githubusercontent.com/Blacstar7/dsh-fps-workbench/v0.1.79/docs/screenshots/en/04-drafts.jpg)
+You can confirm files up to **8 MiB**. FPS saves confirmations on this device for the current session. When a write record is available, file details show the turn, step, and recorded model information. With DSH’s **Trajectory** enabled, click **View write record** to inspect the tool call.
 
-- Up to **4 images × 8 MB** and **6 files × 20 MB** per message.
-- Attachments use local IndexedDB; text uses local browser storage. This is device-local recovery, not cross-device sync.
-- Wait for the saved indicator before closing. Failed storage writes offer **Retry**; failed submissions retain the draft.
-- Attachments clear after DSH accepts the message or you remove them. On a later load, attachments expire after **30 days without an attachment edit**.
-- Text and voice stay available while attachment storage loads. Sending waits for loading to finish or fail; storage operations time out after 10 seconds.
+## See what’s still running
 
-Enable DSH's **Voice input** plugin to show the microphone beside Send. Recording and transcription remain native. Transcribed text goes into the originating session's draft, including when you switch sessions while transcription finishes. A working voice provider and microphone permission are still required.
+In **Context**, **Plan** shows the current steps reported by DSH. A later turn can replace or clear them. While the review copy exports, **Background tasks** shows its status, elapsed time, and any progress DSH reports. Use the task button below to read the log or stop the task.
 
-Workspace, model, reasoning effort, and permission controls keep native DSH behavior. During a running session, Enter follows DSH's delivery preference; Cmd/Ctrl+Enter uses the alternative delivery mode.
+![The task panel with separate sections for the plan and background tasks](https://raw.githubusercontent.com/Blacstar7/dsh-fps-workbench/v0.1.85/docs/screenshots/en/06-tasks.jpg)
 
-## See the usage your provider actually exposes
+FPS groups consecutive file reads, commands, and edits into a single line in the conversation. Expand it to inspect each operation. The **Context** panel also estimates how much space is left in the model’s context window.
 
-Click the **usage ring beside the model selector**. FPS detects configured providers and queries supported endpoints with the applicable credentials. It displays returned fields: API balance, spending, token usage, remaining credits, rolling quotas, or reset times.
+## Pick up a draft after switching sessions
 
-Provider sections are separated and sorted alphabetically, ignoring case. Independent billing interfaces can appear as separate sections. The popup grows up to 720 px, subject to screen space; content beyond the available height scrolls.
+Each session keeps its own draft. Paste a reference image or drop in a file and wait for **Attachments saved on this device**. You can return to the draft even after reloading the same client profile. On Desktop, dropping or pasting a folder inserts a reference to its path.
 
-**Unreadable or unsupported fields stay hidden. A real zero stays visible.** Session tokens and context estimates are separate from account-level usage. Some organization-level endpoints need an additional credential; an ordinary model key cannot expose every account metric. FPS does not infer a balance from token counts or promise support for every custom endpoint. See the [configuration guide](locale/detail.en.md).
+![A draft with a reference image, a file, and the local save indicator](https://raw.githubusercontent.com/Blacstar7/dsh-fps-workbench/v0.1.85/docs/screenshots/en/07-drafts.jpg)
 
-## Work with images on your terms
+A message can include up to four images (8 MB each) and six files (20 MB each). Draft attachments stay on this device. FPS clears them when DSH accepts the message or you remove them. After 30 days without an attachment edit, they expire on the next load.
 
-### Image understanding for a text-only session
+Type `/` for commands or `@` to reference a file or session. To dictate a note, enable DSH’s **Voice input** plugin, configure a voice provider, and allow microphone access. If you switch sessions during transcription, the text still goes into the draft where you started recording.
 
-Select a fallback model or keep automatic selection in **Plugins → Four-pointed star → Image recognition**. If the conversation model cannot accept images, FPS uses the fallback to read the original images and your question, then passes the description to the conversation model. The fallback is shown beside the image draft. The request may incur the selected provider's charges.
+## Read and generate images
 
-If the selected fallback fails, FPS keeps the text and image draft so you can select another model. A conversation model that supports images receives them directly.
+For a text-only conversation, choose a vision model under **Plugins → Four-pointed star → Image recognition**, or keep **Automatic**. You’ll see the fallback model beside the image before sending. It receives the original image and your question, then passes a description to the conversation model. The provider may charge for this request. If recognition fails, you can choose another model and retry with the same draft.
 
-### Optional cloud and local image generation
+![Image settings in the Four-pointed star plugin](https://raw.githubusercontent.com/Blacstar7/dsh-fps-workbench/v0.1.85/docs/screenshots/en/08-tools.jpg)
 
-Open **Plugins → Four-pointed star → Image generation**. All four providers are **off by default**. Enable only what you want; an enabled provider becomes callable once setup is complete. Generated images enter session outputs and use the native preview.
+**Image generation** offers Z-Image Turbo, CogView-3-Flash, Pollinations, and a local ComfyUI setup. All four are off by default. Cloud providers receive your image prompt. ComfyUI requires a separate download and installation step. See the [image generation guide](https://github.com/Blacstar7/dsh-fps-workbench/blob/main/locale/detail.en.md#optional-image-generation) for account requirements, quotas, and hardware support.
 
-![Independent optional image-generation settings](https://raw.githubusercontent.com/Blacstar7/dsh-fps-workbench/v0.1.79/docs/screenshots/en/05-image-tools.jpg)
+## Usage and settings
 
-| Option | Setup | Intended use and limits |
-| --- | --- | --- |
-| Z-Image Turbo | No key; shared Hugging Face Space | Quick concepts. Shared GPU quotas, queues, and service availability apply. |
-| CogView-3-Flash | Your own provider key | Standard-quality images through the Flash tier; eligibility and rate limits apply. |
-| Pollinations | Your own API key | Quick drafts with SDXL Lightning when its live catalog price is zero. A positive balance may still be required. |
-| ComfyUI + official Comfy MCP | Enable, then explicitly choose download/install | Local SD 1.5 drafts around 512 px. Setup needs Git, compatible Python, internet, and at least 16 GiB free disk space. |
-
-Switching on ComfyUI does **not** start a download by itself. Installation has progress and cancellation; switching it off keeps downloaded files. Apple silicon local generation has been tested; Windows and Linux setup have not been verified on physical devices. Cloud services receive the prompt and apply their own policies. Free tiers and availability can change; no service is promised to be unlimited or permanently free.
-
-See the [image-generation guide](locale/detail.en.md#optional-image-generation) for full requirements, credentials, and expected quality. FPS prefers existing image-generation tools where possible; failures do not silently switch to another service.
-
-## Check compatibility before troubleshooting blindly
-
-Open **Plugins → Four-pointed star → Compatibility check** to inspect composer, file, preview, background-job, and local draft-storage interfaces. Refresh checks or copy a diagnostic summary without keys, paths, or conversation content.
-
-![Compatibility check and diagnostic controls](https://raw.githubusercontent.com/Blacstar7/dsh-fps-workbench/v0.1.79/docs/screenshots/en/06-compatibility.jpg)
-
-This is a **capability check**, not a test of a model's reasoning or tool-calling reliability. Missing composer contracts or an FPS composer render failure trigger a fallback to the native DSH composer for the current page. Optional voice and job integrations are isolated so their absence does not disable the rest of the workbench.
-
-## Make it yours
-
-| Setting | Where to change it |
+| What you need | Where to look |
 | --- | --- |
-| Light, dark, or system appearance; interface language | DSH **Settings → General**. FPS follows the host setting. |
-| Providers, endpoints, keys, and model capabilities | DSH **Settings → Models**. Usage needs a supported integration; vision fallback needs a configured image-capable model. |
-| Tools and voice input | DSH **Plugins**. Enable the native components you need. |
-| Session model, permissions, and reasoning effort | Composer footer. DSH remains responsible for execution and approvals. |
-| Optional image tools and compatibility diagnostics | **Plugins → Four-pointed star**. |
+| Balance, spending, quotas, and reset times | Click the ring beside the model selector. FPS shows a reported zero and hides missing fields. |
+| Model, reasoning effort, and permissions | Use the controls below the message box. DSH handles execution and approvals. |
+| Providers, API endpoints, and keys | Open **Settings → Models**. Some organization metrics require separate credentials. |
+| Language and light or dark appearance | FPS follows DSH’s **Settings → General** preferences. |
+| A feature stopped working after an update | Open **Plugins → Four-pointed star → Compatibility check**. You can copy a diagnostic summary that excludes credentials, file paths, and conversation content. |
 
-The sidebar retains native workspaces, search, settings, and session actions. Back/forward buttons revisit sessions opened in the current window. FPS does not guarantee that every model can call every tool: model capability, provider protocol, installed tools, and DSH permissions still determine what can run.
+See the [user guide](https://github.com/Blacstar7/dsh-fps-workbench/blob/main/locale/detail.en.md) for details or share feedback in the [DSH community discussion](https://github.com/deepseek-ai/deepseek-harness/discussions/13175).
 
 ## Updating an older installation
 
-Already using **`dsh-fps-workbench`**? Update that same package. Do not install a second copy alongside it.
-
-For **v0.1.76 or earlier** installed as `@local/claude-code-workbench`, save unsent attachments first, remove the old entry, then install `dsh-fps-workbench` in the **same DSH profile**. Existing image-provider settings, credentials, local usage settings, conversations, and workspaces remain available. Text drafts carry over in the same client profile. Older releases held attachments only in memory; the new persistence cannot recover attachments already lost during an earlier reload.
-
-### Known host issue
-
-After a DSH Desktop upgrade to `0.2.2-rc.2`, an old Computer Use installation can still load the `0.2.2-rc.1` storage dependency, preventing sessions and scheduled tasks from loading with FPS enabled **or disabled**. Back up the affected profile and verify the stale dependency before removing or moving it; DSH should load the components bundled with the installed version. This is distinct from FPS's interface compatibility check.
+If you already use `dsh-fps-workbench`, update that package in place. If you still use `@local/claude-code-workbench` (v0.1.76 or earlier), save any unsent attachments separately, remove the old entry, then install `dsh-fps-workbench` in the same DSH profile. Sessions, workspaces, image settings, credentials, and usage settings carry over. Text drafts stay in the same client profile. Older releases stored attachments in memory, so attachments already lost in a reload cannot be recovered.
 
 ## Development and license
 
-Tests cover commands, session navigation, outputs, attachment storage, long-task integration, usage parsing, and image tools. With a current Node.js runtime:
+Run the tests with Node.js from the repository root.
 
 ```sh
 node --test tests/*.test.mjs
 ```
 
-[MIT License](LICENSE). [Source and releases](https://github.com/Blacstar7/dsh-fps-workbench).
+[MIT License](https://github.com/Blacstar7/dsh-fps-workbench/blob/main/LICENSE)

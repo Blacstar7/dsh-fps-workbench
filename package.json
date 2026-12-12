@@ -1,7 +1,7 @@
 {
   "name": "dsh-fps-workbench",
-  "version": "0.1.84",
-  "description": "A DSH conversation workbench with long-task status, outputs, tool summaries, persistent attachment drafts, usage, compatibility checks, and optional image tools.",
+  "version": "0.1.85",
+  "description": "Leave comments on Markdown drafts, play audio and video, and check which files changed in a DeepSeek Harness conversation.",
   "author": "Blacstar7",
   "license": "MIT",
   "repository": {

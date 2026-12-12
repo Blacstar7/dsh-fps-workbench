@@ -6,6 +6,24 @@
 修复写明用户以前会遇到什么问题和升级后会怎样。两种语言保持相同的顺序和信息。
 -->
 
+## [0.1.85](https://github.com/Blacstar7/dsh-fps-workbench/releases/tag/v0.1.85) — 2026-12-12
+
+### 简体中文
+
+#### 插件介绍和使用指南
+
+中英文说明各换了 8 张 DSH 桌面端截图。跟着短片《末班渡船》的审稿过程，可以看到怎样一次发出三条批注、对比两版配音、拖动进度条看片，以及怎样发现同名字幕文件有了改动。
+
+这次只更新了介绍、截图和文档。已安装 0.1.84 的用户可以直接使用图中的功能。
+
+### English
+
+#### Plugin overview and guides
+
+The English and Chinese guides each have eight new DSH Desktop screenshots. Follow a review of *The Last Ferry* to see how to send three comments together, compare two voice takes, scrub through a rough cut, and spot changes to a caption file that kept its name.
+
+This release updates the plugin description, screenshots, and documentation. All the features shown are available in 0.1.84.
+
 ## [0.1.84](https://github.com/Blacstar7/dsh-fps-workbench/releases/tag/v0.1.84) — 2026-12-11
 
 ### 简体中文

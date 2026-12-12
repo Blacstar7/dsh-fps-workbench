@@ -1,48 +1,93 @@
 # Four-pointed star (FPS)
 
-[GitHub repository](https://github.com/Blacstar7/dsh-fps-workbench) · [Plugin catalog](https://awesome-dsh-plugin.com/p/Blacstar7/dsh-fps-workbench/) · [Changelog](https://github.com/Blacstar7/dsh-fps-workbench/blob/main/CHANGELOG.md) · [npm](https://www.npmjs.com/package/dsh-fps-workbench)
+[GitHub](https://github.com/Blacstar7/dsh-fps-workbench) · [Illustrated guide](https://github.com/Blacstar7/dsh-fps-workbench/blob/main/README.md) · [Plugin catalog](https://awesome-dsh-plugin.com/p/Blacstar7/dsh-fps-workbench/) · [Changelog](https://github.com/Blacstar7/dsh-fps-workbench/blob/main/CHANGELOG.md) · [npm](https://www.npmjs.com/package/dsh-fps-workbench)
 
-FPS is a conversation workbench for DeepSeek Harness (DSH): follow long tasks, keep unsent drafts, and find the finished files. It combines tool summaries, task states, native output previews, local attachment recovery, provider usage, and optional image tools. Light and dark appearances follow DSH. Sessions, execution permissions, voice transcription, and previews remain native.
+To review a draft in DeepSeek Harness (DSH), open the file from the conversation. If the link has scrolled out of view, click **Context** in the conversation header. **Outputs** lists the local files the agent created or linked in its replies.
 
-## What you can do
+## Comment on a Markdown draft
 
-- **Audio and video previews.** Open a WAV, MP3, M4A, MP4, MOV, or WebM from the conversation or **Outputs**. Play, pause, or drag the timeline directly in the right sidebar. Switching files pauses the previous clip.
-- **Markdown review comments.** Select a passage in the right-hand preview, click **Comment**, and save. Click the count above the message box to edit or remove feedback. Send with the input empty or add a message of your own. The current task receives the file path, selected text, and comment.
+1. Open the preview of a `.md` or `.markdown` file on the right. Select a passage and click **Comment**.
+2. Write a note and click **Save** or press `Cmd/Ctrl + Enter`. The passage stays highlighted. Click the highlight to edit your note, or click the count above the message box to edit or remove any pending comment.
+3. When you finish reading, send the comments on their own or include a message. The agent gets each note with the file path and the selected text. If the same phrase appears more than once, FPS includes nearby text to help locate the passage.
 
-- **Context and session outputs.** Open Context in the conversation header to see the model, session state, and estimated context composition. Outputs lists local files produced or explicitly linked in the session. Select a file to open DSH's native preview. Under **⋯**, confirm a version of a file up to 8 MiB or inspect the recorded write, delivery, or reference. Use **Refresh outputs** to check external edits. With native Trajectory enabled, **View write record** opens the associated tool call.
-- **Tool progress summaries.** Consecutive file reads, commands, and edits appear in one summary row. Expand it for DSH's native tool details. The task list distinguishes completed, active, and pending work. While the session runs, `ThinKing` shows elapsed time alongside the FPS mark and respects the system's reduced motion setting.
-- **Composer and attachment drafts.** Paste images or use the Add menu to choose images and files. When you return to a session, its draft text and unsent attachments are restored. Unsent attachments are saved on this device and restored after a reload in the same client profile. They are removed after DSH accepts the message, when you remove them, or on a later load after 30 days without an attachment edit. Wait for the saved indicator before closing; storage failures keep the current draft in memory and offer Retry. While drafts load, text editing and voice input remain available; sending waits for loading to finish or fail. Each storage operation has a 10-second timeout. This is local storage, not cross-device sync. Each message supports up to four images of 8 MB each and six files of 20 MB each.
-- **Long-task status.** The Context panel separates the plan currently reported by DSH from background jobs. A later turn can replace or clear that plan. Active jobs show their actual state, elapsed time, and any progress reported by DSH; finished jobs collapse into a separate group. Open the native job control for logs and stop actions. A running render does not create a plan automatically, and FPS does not invent a completion percentage.
-- **Compatibility check.** Open Plugins → Four-pointed star → Compatibility check to inspect input, file, preview, job, and local draft storage interfaces. Refresh checks or copy a diagnostic summary without keys, file paths, or conversation content. This is a capability check, not a model/tool execution test. A missing input contract or an FPS composer render error restores the DSH native composer for the current page.
-- **Images with text-only models.** Choose a fallback under Plugins → Four-pointed star → Image recognition, or use automatic selection. If the conversation model cannot accept images, the fallback gets the original images and question. The conversation model receives the resulting description. The request may incur the fallback provider's charges. When the chosen route fails, the composer keeps the draft so you can choose another route.
-- **Sessions and workspaces.** The sidebar keeps DSH's workspaces, session search, and settings. Use the back and forward arrows beside the sidebar toggle to revisit sessions opened in the current window.
-- **Commands, references, and voice.** Type `/` to find commands and `@` to reference files or sessions. The composer footer gives you access to the workspace, permissions, model, reasoning effort, and usage. Enable the DSH voice input plugin to see a microphone in the composer. Recording and transcription remain native; transcribed text returns to the originating session draft even if you switch sessions. A configured voice provider and microphone permission are required.
+Each session keeps its own pending comments. Switching sessions changes which comments you see. FPS clears submitted comments once DSH accepts the message.
 
-FPS sends messages through the native DSH session. Models can use the tools enabled in the current configuration, and DSH runs them or requests approval according to the session permissions.
+## Listen to audio and watch video
+
+Open a local media file from the conversation or **Outputs**. Once the file loads, press Play in the sidebar. You can pause, change the volume, or drag the timeline. When you switch clips, the previous one pauses.
+
+- Audio formats include WAV, MP3, and M4A.
+- Video formats include MP4, MOV, and WebM. Desktop playback tests covered H.264 in MP4 and MOV, and VP9 in WebM.
+
+Files with the same extension can use different codecs. If playback fails, check that the file is intact and your client supports its codec. After replacing a damaged file, click **Retry**.
+
+## Confirm a version and trace a change
+
+Go to **Context → Outputs** and click a filename to preview it. Once you’ve reviewed the file, click **⋯ → Confirm current version**. FPS marks the file **Content changed** if its contents change, even when the name and size stay the same. Review the new copy and click **Confirm new version**. To check for edits made outside the conversation, click **Refresh outputs**.
+
+FPS saves confirmations on this device for the current session. The **8 MiB limit** applies to version checks. You can still open larger audio and video files for playback.
+
+Open **⋯** to see where a file came from. For a recorded write, the details include the turn, step, provider, and model when available. With DSH’s **Trajectory** enabled, **View write record** opens the associated tool call. FPS also identifies files delivered to the session or linked in a reply.
+
+## Follow a long task
+
+- **Plan** shows the current steps reported by DSH. A later turn can update or clear the plan. A render can be running even if the agent hasn’t created a plan.
+- **Background tasks** shows each task’s state, elapsed time, and any progress DSH reports. Finished tasks are grouped together. Use DSH’s task controls to read logs or stop a task.
+- **Tool summaries** group consecutive file reads, commands, and edits in the conversation. Expand a summary to inspect the individual operations. The `ThinKing` indicator shows elapsed time and respects the system’s reduced motion setting.
+
+**Context** also shows the workspace, current model, session state, and token counts. The breakdown of messages, tools, system prompt, and free space is an estimate. For account spending, click the ring beside the model selector.
+
+## Return to an unsent draft
+
+Each session stores its text in local browser storage and its attachments in IndexedDB on this device. Wait for **Attachments saved on this device** before closing the window. Saved drafts return when you reopen the session or reload the same client profile.
+
+- Paste an image or choose images and files from **Add**. Desktop also accepts pasted and dropped files. Folders become path references. A message can include up to four images (8 MB each) and six files (20 MB each).
+- While attachments load, you can type or use voice input. Sending waits for the load to finish or fail. Each storage operation times out after 10 seconds.
+- If saving fails, keep the window open and click **Retry**. If restoring attachments fails, you can send a text-only message and keep the saved attachments for another attempt. Retry recovery before adding more files. A failed upload can be retried from the individual attachment.
+- If a message fails to send, the draft stays available. FPS clears draft attachments when DSH accepts the message or you remove them. After 30 days without an attachment edit, they expire on the next load.
+
+Type `/` for commands or `@` to reference files and sessions. Below the message box, choose your workspace, permissions, model, and reasoning effort. During an active turn, `Enter` follows DSH’s message delivery preference. `Cmd/Ctrl + Enter` uses the other delivery mode. The teamwork option in the model menu uses DSH’s confirmation flow and shared task board.
+
+To dictate a message, enable DSH’s **Voice input** plugin, configure a voice provider, and grant microphone access. Click the microphone beside Send to start recording. DSH handles recording and transcription. If you switch sessions, the transcript goes into the draft where you started recording.
 
 ## Provider usage
 
-Click the ring next to the model selector. FPS queries usage using the providers and API keys enabled in DSH. It shows the balance, spending, quota, or reset time returned by a supported endpoint. Zero balances are displayed. Accounts or fields are hidden when an endpoint is unsupported, a query fails, or data is missing. DSH supplies the session's token counts and estimated context usage separately. Provider sections have separators and sort alphabetically, ignoring case. The popup grows to at most 720 px, subject to available screen space, then scrolls. An ordinary model key may not expose organization-level usage; missing metrics are not inferred from token counts.
+Click the ring beside the model selector. FPS uses the credentials configured in DSH to query supported providers for balances, spending, token usage, quotas, and reset times. A reported zero appears as 0. Fields stay hidden if the provider omits them, a query fails, or the endpoint is unsupported. Some organization metrics require separate credentials.
+
+Provider sections sort alphabetically, ignoring case. Separate billing endpoints from the same provider may appear in different sections. The panel grows to a maximum of 720 px or the available screen height, then scrolls.
+
+## Send images to a text-only model
+
+Choose a vision model under **Plugins → Four-pointed star → Image recognition**, or keep **Automatic**. A conversation model that supports image input receives the image directly. For a text-only model, the image draft shows the selected fallback. That model receives the original image and your question, then passes a description to the conversation model. The vision provider may charge for this request. If recognition fails, FPS keeps the text and images so you can choose another model and retry.
 
 ## Optional image generation
 
-Open **Plugins → Four-pointed star → Image generation** to switch on the providers you want. All four start off. Enabled providers become available once their setup is complete, and compatible session models can call them through DSH according to the session's permissions. FPS saves generated images in DSH's generated files directory, where you can open them with DSH's native preview. Cloud tools send prompts to the selected service, so avoid including confidential material.
+Under **Plugins → Four-pointed star → Image generation**, enable the services you want. All four are off by default. After setup, models that support tool calls can generate images according to the session’s permissions. FPS saves the results in DSH’s generated files directory. Open them from **Outputs** in the conversation. Cloud providers receive the image prompt.
 
-You can name a provider in your prompt. By default, FPS asks the model to prefer an existing image generation tool. When it uses FPS, it tries to select ComfyUI first if ready, followed by Z-Image Turbo, CogView-3-Flash, and Pollinations. A failed request returns its error so you can decide whether to try again or switch providers.
+You can name a provider in your prompt. By default, FPS asks the model to use an existing image generation tool first. When the model uses FPS, the selection order is ComfyUI if ready, Z-Image Turbo, CogView-3-Flash, then Pollinations. If the request fails, you can retry or choose a different service.
 
-- **Z-Image Turbo.** Uses the official Hugging Face Space without an API key. It generates images at roughly one megapixel and is suitable for quick concepts. The shared service may queue requests or stop accepting them when its GPU quota runs out. The documented anonymous ZeroGPU allowance is two minutes of GPU time per day. [ZeroGPU quota](https://huggingface.co/docs/hub/spaces-zerogpu#usage-tiers)
-- **CogView-3-Flash.** Requires an API key from the Zhipu BigModel platform. Zhipu lists the Flash tier as free. It suits standard-quality images and is subject to the provider's eligibility, rate limits, and availability. FPS uses the specified Flash model only. [Zhipu pricing](https://docs.bigmodel.cn/cn/guide/start/pricing)
-- **Pollinations.** Requires your own Pollinations API key and may require a positive available balance even for a zero-priced model. FPS checks the live price of its SDXL Lightning model before sending a generation request. This community model is suited to quick drafts, and its description states that prompts and completions are logged. [Pollinations API](https://gen.pollinations.ai/docs)
-- **ComfyUI + Comfy MCP.** Switch it on, then start the download from Image generation. The setup installs ComfyUI and its official Comfy MCP integration. It targets Apple Silicon with macOS 14 or newer, 64-bit Windows, and x86-64 Linux with glibc 2.28 or newer. Have Git, Python 3.11–3.13 with `venv` and `pip`, internet access, at least 8 GB of RAM, and 16 GiB of free disk space for setup. A compatible Apple or NVIDIA GPU is recommended. CPU generation can take several minutes. The included SD 1.5 workflow produces local drafts around 512 × 512 pixels by default. Fine text and photorealism can be limited. Local generation needs no Comfy account or credits. [Comfy MCP](https://github.com/Comfy-Org/comfy-mcp) · [Checkpoint and license](https://huggingface.co/Comfy-Org/stable-diffusion-v1-5-archive)
+- **Z-Image Turbo** uses the official Hugging Face Space without an API key. It produces roughly one-megapixel images for trying out a composition. The shared GPU may queue requests or pause them when its quota runs out. [ZeroGPU quotas](https://huggingface.co/docs/hub/spaces-zerogpu#usage-tiers)
+- **CogView-3-Flash** requires a Zhipu BigModel API key with access to this Flash model. Eligibility and rate limits depend on your account. [Zhipu pricing](https://docs.bigmodel.cn/cn/guide/start/pricing)
+- **Pollinations** requires your own API key. FPS checks the live price of SDXL Lightning and calls it only when the listed price is zero. A positive account balance may still be required. The service may log prompts and results. [Pollinations API](https://gen.pollinations.ai/docs)
+- **ComfyUI with the official Comfy MCP** runs the included SD 1.5 workflow locally. It produces drafts around 512 × 512 pixels by default and can struggle with fine text and realistic detail. Local generation needs no Comfy account or credits. [Comfy MCP](https://github.com/Comfy-Org/comfy-mcp) · [Checkpoint and license](https://huggingface.co/Comfy-Org/stable-diffusion-v1-5-archive)
 
-Enabling ComfyUI alone does not start a download. Installation offers progress and cancellation. Apple silicon generation has been tested; Windows and Linux setup have not been verified on physical devices. Free tiers and availability may change.
+You can save separate CogView-3-Flash and Pollinations keys in DSH’s credential store from **Image generation**. Alternatively, set `FPS_COGVIEW_API_KEY` and `POLLINATIONS_API_KEY` in the environment that starts DSH.
 
-Turning ComfyUI off disables local image generation and keeps the downloaded files for later use. FPS uses the official MCP to run the starter workflow and exposes only image generation to the conversation.
+### Install ComfyUI locally
 
-Save the CogView-3-Flash and Pollinations keys in the Image generation settings. FPS uses the DSH credential store. You can also provide `FPS_COGVIEW_API_KEY` or `POLLINATIONS_API_KEY` in the environment that starts DSH. Each provider uses its own key.
+Switch on ComfyUI, then start the download and installation from **Image generation**. You can monitor progress or cancel the installation. Turning the switch off keeps the downloaded files.
 
-## Customize
+The installer targets Apple silicon on macOS 14 or later, 64-bit Windows, and x86-64 Linux with glibc 2.28 or later. You’ll need Git, Python 3.11–3.13 with `venv` and `pip`, internet access, at least 8 GB of RAM, and 16 GiB of free disk space. A compatible Apple or NVIDIA GPU is recommended. CPU generation can take several minutes per image.
 
-- **Appearance.** In DSH, open Settings → General → Appearance and select Light, Dark, or System. FPS follows that setting across its sidebar, conversation, composer, and menus.
-- **Models and usage.** In DSH, open Settings → Models to add or edit your providers, API endpoints, models, and API keys. Reopen the usage panel to query the updated configuration. A custom endpoint needs a matching usage integration to show balances or quotas. Add a model supporting image input here to make it available in FPS's recognition settings.
-- **Tools and permissions.** Manage plugins that provide tools in DSH's Plugins page. Use the composer footer to select your session model and permissions. Tool availability depends on the model's capabilities and the session permissions.
+Local image generation has been tested on an Apple silicon Mac. Windows and Linux installation still need verification on those platforms.
+
+## DSH settings and compatibility
+
+- **Language and appearance.** FPS follows **Settings → General** for language and the light, dark, or system appearance. The left sidebar keeps DSH’s workspaces, search, and session controls. The back and forward arrows revisit sessions opened in this window.
+- **Models and usage.** In **Settings → Models**, configure providers, endpoints, and keys. Reopen the usage panel to query the updated configuration. Custom endpoints need a matching usage integration. Vision models added here become available under **Image recognition**.
+- **Tools and permissions.** DSH manages tools and approvals. What can run depends on the model, provider protocol, enabled plugins, and session permissions.
+- **Compatibility check.** Open **Plugins → Four-pointed star** to check the composer, files, preview, background tasks, and local attachment storage. You can repeat the checks or copy a diagnostic summary that excludes credentials, paths, and conversation content. Checks run without calling a model or executing tools. If the required composer interface is missing or the FPS composer fails to render, the page uses DSH’s native composer.
+
+### Storage issue in older versions of DSH Desktop
+
+After upgrading DSH from `0.2.2-rc.1` to `0.2.2-rc.2`, an older Computer Use installation can load the previous storage dependency. Sessions and scheduled tasks may fail to load even with FPS disabled. Back up the affected profile and verify which dependency is stale before making changes so DSH can load the components bundled with the installed version.
